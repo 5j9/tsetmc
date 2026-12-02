@@ -33,13 +33,7 @@ line-length = 79
 format.quote-style = 'single'
 
 [tool.ruff.lint]
-extend-select = [
-    'W605', # invalid-escape-sequence
-    'FA',   # flake8-future-annotations
-    'I',    # isort
-    'UP',   # pyupgrade
-    'RUF',  # Ruff-specific rules (RUF)
-]
+extend-select = ["ANN"]
 ignore = [
     'B023', # function-uses-loop-variable
     'BLE001', # blind-except
@@ -55,6 +49,7 @@ ignore = [
     'SIM102', # collapsible-if
     'SIM103', # Return the condition directly
     'SIM115', # Use a context manager for opening files
+    "ANN401", # any-type
 ]
 
 [tool.ruff.lint.isort]
