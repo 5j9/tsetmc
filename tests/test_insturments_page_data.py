@@ -8,8 +8,11 @@ from tsetmc.instruments import Instrument
 
 
 def assert_page_data(
-    d, general=True, trade_history=False, related_companies=False
-):
+    d: dict,
+    general: bool = True,
+    trade_history: bool = False,
+    related_companies: bool = False,
+) -> None:
     if trade_history:
         lf_trade_history = d.pop('trade_history')
 
@@ -61,7 +64,7 @@ def assert_page_data(
 
 
 @file('fmelli.html')
-async def test_page_data():
+async def test_page_data() -> None:
     ins = Instrument(35425587644337450)
     assert getattr(ins, '_l18', None) is getattr(ins, '_l30', None) is None
     with warns(DeprecationWarning):
@@ -73,21 +76,21 @@ async def test_page_data():
 
 
 @file('dey.html')
-async def test_page_data_no_free_float():
+async def test_page_data_no_free_float() -> None:
     with warns(DeprecationWarning):
         d = await Instrument(44818950263583523).page_data()  # ty: ignore[deprecated]
     assert_page_data(d)
 
 
 @file('kala.html')
-async def test_page_data_no_eps():
+async def test_page_data_no_eps() -> None:
     with warns(DeprecationWarning):
         d = await Instrument(44549439964296944).page_data()  # ty: ignore[deprecated]
     assert_page_data(d)
 
 
 @file('khgostar.html')
-async def test_page_data_negative_sector_pe():
+async def test_page_data_negative_sector_pe() -> None:
     with warns(DeprecationWarning):
         d = await Instrument(48990026850202503).page_data()  # ty: ignore[deprecated]
     assert_page_data(d)

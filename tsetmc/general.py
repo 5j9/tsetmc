@@ -1,3 +1,4 @@
+from collections.abc import Iterator as _Iterator, Sequence as _Sequence
 from datetime import datetime as _datetime
 from typing import Literal as _Literal, TypedDict as _TypedDict
 from warnings import deprecated as _deprecated
@@ -6,7 +7,7 @@ from html_table_parse import (
     to_dict as _html_to_dict,
     to_list as _html_to_list,
 )
-from lxml.html import fromstring as _html
+from lxml.html import HtmlElement as _HtmlElement, fromstring as _html
 from polars import (
     Float64 as _Float64,
     Int64 as _Int64,
@@ -92,7 +93,12 @@ async def industrial_groups_overview() -> _LazyFrame:
 
 
 async def market_map_data(
-    *, market=0, size=9999, sector=0, typeSelected=1, heven=0
+    *,
+    market: int = 0,
+    size: int = 9999,
+    sector: int = 0,
+    typeSelected: int = 1,
+    heven: int = 0,
 ) -> _LazyFrame:
     j = await _api(
         f'ClosingPrice/GetMarketMap'
@@ -205,7 +211,7 @@ async def get_sector_top(n: int = 9999) -> _LazyFrame:
     return _LazyFrame(j['sectorTop'], schema=SECTOR_TOP_SCHEMA)
 
 
-def _parse_tds(tds):
+def _parse_tds(tds: _Sequence[_HtmlElement]) -> _Iterator[float | None]:
     for td in tds[1:]:
         text = td.text
         try:

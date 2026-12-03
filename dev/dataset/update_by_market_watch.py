@@ -6,7 +6,7 @@ from tsetmc.dataset import update
 basicConfig(level='INFO', force=True)
 
 
-async def main():
+async def main() -> None:
     await update()
 
 

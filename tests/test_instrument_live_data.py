@@ -13,8 +13,11 @@ FMELLI = Instrument(35425587644337450)
 
 
 def assert_live_data(
-    ld: LiveData, best_limits=False, market_state=False, nav=False
-):
+    ld: LiveData,
+    best_limits: bool = False,
+    market_state: bool = False,
+    nav: bool = False,
+) -> None:
     d = cast(dict, ld)
     if best_limits:
         best_limits_lf = d.pop('best_limits')
@@ -55,14 +58,14 @@ def assert_live_data(
 
 
 @file('fmelli.txt')
-async def test_fmelli_instant():
+async def test_fmelli_instant() -> None:
     with warns(DeprecationWarning):
         d = await FMELLI.live_data(best_limits=False)  # ty: ignore[deprecated]
     assert_live_data(d, best_limits=False)
 
 
 @file('dara_yekom.txt')
-async def test_dara1_instant():
+async def test_dara1_instant() -> None:
     with warns(DeprecationWarning):
         d = await Instrument(62235397452612911).live_data(  # ty: ignore[deprecated]
             market_state=True, best_limits=True
@@ -71,26 +74,26 @@ async def test_dara1_instant():
 
 
 @file('asam.txt')
-async def test_asam_instant():
+async def test_asam_instant() -> None:
     with warns(DeprecationWarning):
         d = await Instrument(36592972482259020).live_data(best_limits=True)  # ty: ignore[deprecated]
     assert_live_data(d, best_limits=True, nav=True)
 
 
 @file('vskhooz_short_response.txt')
-async def test_vskhooz_short():
+async def test_vskhooz_short() -> None:
     with warns(DeprecationWarning):
         assert_live_data(await Instrument(5454781314262062).live_data())  # ty: ignore[deprecated]
 
 
 @file('vskhooz_long_response.txt')
-async def test_vskhooz_long():
+async def test_vskhooz_long() -> None:
     with warns(DeprecationWarning):
         assert_live_data(await Instrument(5454781314262062).live_data())  # ty: ignore[deprecated]
 
 
 @file('vsadid.txt')
-async def test_vsadid():
+async def test_vsadid() -> None:
     with warns(DeprecationWarning):
         d = await Instrument('41713045190742691').live_data()  # ty: ignore[deprecated]
     assert_live_data(d)

@@ -10,7 +10,7 @@ from tsetmc import _api
 from tsetmc.instruments import InstrumentInfo
 
 
-async def last_state(i=1, /) -> _LazyFrame:
+async def last_state(i: int = 1, /) -> _LazyFrame:
     j = await _api(f'Index/GetIndexB1LastAll/All/{i}', fa=True)
     return _LazyFrame(j['indexB1'])
 
@@ -18,7 +18,7 @@ async def last_state(i=1, /) -> _LazyFrame:
 class Index:
     __slots__ = ('code',)
 
-    def __init__(self, code: str | int):
+    def __init__(self, code: str | int) -> None:
         self.code = code
 
     async def info(self) -> InstrumentInfo:

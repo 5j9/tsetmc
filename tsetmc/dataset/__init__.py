@@ -85,11 +85,13 @@ lazy_ds = _LazyDS()
 
 
 @_cache
-def _lazy_ds_dict(key: _Literal['code', 'l18', 'l30', 'cisin', 'isin']):
+def _lazy_ds_dict(
+    key: _Literal['code', 'l18', 'l30', 'cisin', 'isin'],
+) -> dict[str, _LookUpResult]:
     return {getattr(ll, key): ll for ll in lazy_ds._lookup_list}
 
 
-def _dump(df: _DataFrame):
+def _dump(df: _DataFrame) -> None:
     if not df['l18'].is_unique().all():
         # Identify group keys that possess duplicate records
         duplicate_l18s = (

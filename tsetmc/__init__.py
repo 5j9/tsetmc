@@ -5,6 +5,7 @@ from json import JSONDecodeError, loads
 from logging import getLogger as _getLogger
 from re import Match as _Match, compile as _rc
 from typing import (
+    Any as _Any,
     Literal as _Literal,
     TypedDict as _TypedDict,
     overload as _overload,
@@ -26,7 +27,7 @@ _INDEX_CHANGE_MATCH = _rc(rf'<div[^>]*>(\()?{_F}\)?</div>(?: {_F}%)?').match
 _INDEX_TIMESTAMP_MATCH = _rc(r'(\d\d)/(\d+)/(\d+) (\d\d):(\d\d):(\d\d)').match
 
 
-def _jgstrptime(date_string: str, format: str):
+def _jgstrptime(date_string: str, format: str) -> _datetime:
     return _jdatetime.strptime(date_string, format).togregorian()
 
 
@@ -224,13 +225,9 @@ _last_content: bytes
 
 @_overload
 async def _get(url: str, *, fa: _Literal[True]) -> str: ...
-
-
 @_overload
-async def _get(url: str, *, fa=False) -> bytes: ...
-
-
-async def _get(url: str, *, fa: _Literal[True, False] = False) -> str | bytes:
+async def _get(url: str, *, fa: bool = False) -> bytes: ...
+async def _get(url: str, *, fa: bool = False) -> str | bytes:
     global _last_content
     _last_content = content = await _session_get(url)
     if fa is True:
@@ -247,28 +244,28 @@ _API = 'https://cdn.tsetmc.com/api/'
 @_overload
 async def _get_data(path: str, *, fa: _Literal[True]) -> str: ...
 @_overload
-async def _get_data(path: str, *, fa=False) -> bytes: ...
-async def _get_data(path: str, *, fa=False) -> str | bytes:
+async def _get_data(path: str, *, fa: bool = False) -> bytes: ...
+async def _get_data(path: str, *, fa: bool = False) -> str | bytes:
     return await _get(f'{_DOMAIN}tsev2/data/' + path, fa=fa)
 
 
 @_overload
 async def _get_par_tree(path: str, *, fa: _Literal[False]) -> bytes: ...
 @_overload
-async def _get_par_tree(path: str, *, fa=True) -> str: ...
-async def _get_par_tree(path: str, *, fa=True) -> str | bytes:
+async def _get_par_tree(path: str, *, fa: bool = True) -> str: ...
+async def _get_par_tree(path: str, *, fa: bool = True) -> str | bytes:
     return await _get(f'{_DOMAIN}Loader.aspx?ParTree={path}', fa=fa)
 
 
 @_overload
 async def _mem_par_tree(path: str, *, fa: _Literal[False]) -> bytes: ...
 @_overload
-async def _mem_par_tree(path: str, *, fa=True) -> str: ...
-async def _mem_par_tree(path: str, *, fa=True) -> str | bytes:
+async def _mem_par_tree(path: str, *, fa: bool = True) -> str: ...
+async def _mem_par_tree(path: str, *, fa: bool = True) -> str | bytes:
     return await _get(f'{_MEMBERS}Loader.aspx?ParTree={path}', fa=fa)
 
 
-async def _api(path: str, *, fa=False):
+async def _api(path: str, *, fa: bool = False) -> _Any:
     content = await _get(f'{_API}{path}', fa=fa)
     try:
         return loads(content)
@@ -315,7 +312,7 @@ def _numerize(
     return df.with_columns(expressions)
 
 
-def _save_last_content(msg: str, /):
+def _save_last_content(msg: str, /) -> None:
     if (
         'دسترسی شما بدلیل مسائل امنیتی مسدود شده است.'.encode()
         in _last_content

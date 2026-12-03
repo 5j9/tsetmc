@@ -26,7 +26,7 @@ from tsetmc.general import (
 
 
 @file('boards.html')
-async def test_boards():
+async def test_boards() -> None:
     assert await boards() == {
         1: 'تابلو اصلی',
         3: 'تابلو فرعی',
@@ -40,7 +40,7 @@ async def test_boards():
 
 
 @file('cs_codes.html')
-async def test_cs_codes():
+async def test_cs_codes() -> None:
     assert await cs_codes() == {
         '01': 'زراعت و خدمات وابسته',
         '02': 'جنگلداری و ماهیگیری',
@@ -115,7 +115,7 @@ async def test_cs_codes():
 
 
 @file('sectors_summary.json')
-async def test_sectors_summary():
+async def test_sectors_summary() -> None:
     lf = await sectors_summary()
     df = lf.collect()
 
@@ -134,7 +134,7 @@ async def test_sectors_summary():
 
 
 @file('industrial_groups_overview.html')
-async def test_industrial_groups_overview():
+async def test_industrial_groups_overview() -> None:
     with warns(DeprecationWarning):
         lf = await industrial_groups_overview()  # ty: ignore[deprecated]
 
@@ -154,7 +154,7 @@ async def test_industrial_groups_overview():
 
 
 @file('weatherforecast.json')
-async def test_market_map_data():
+async def test_market_map_data() -> None:
     lf = await market_map_data()
     df = lf.collect()
 
@@ -192,7 +192,7 @@ async def test_market_map_data():
 
 
 @file('major_holders_activity.html')
-async def test_major_holders_activity():
+async def test_major_holders_activity() -> None:
     with warns(DeprecationWarning):
         lf = await major_holders_activity()  # ty: ignore[deprecated]
     if lf is None:
@@ -215,7 +215,7 @@ async def test_major_holders_activity():
 
 
 @file('top_industry_groups.html')
-async def test_top_industry_groups():
+async def test_top_industry_groups() -> None:
     with warns(DeprecationWarning):
         lf = await top_industry_groups()  # ty: ignore[deprecated]
     df = lf.collect()
@@ -242,7 +242,7 @@ async def test_top_industry_groups():
 
 
 @file('market_overview.json')
-async def test_market_overview():
+async def test_market_overview() -> None:
     d = await market_overview()
     validate_dict(d, MarketOverview)
 
@@ -258,7 +258,7 @@ MSG_SCHEMA = {
 
 
 @file('messages.json')
-async def test_messages():
+async def test_messages() -> None:
     lf = await messages(top=3, flow=Flow.ENERGY)
     df = lf.collect()
 
@@ -287,7 +287,7 @@ INSTRUMENT_STATE_SCHEMA = {
 
 
 @file('instrument_states.json')
-async def test_instrument_states():
+async def test_instrument_states() -> None:
     lf = await instrument_states(top=3)
     df = lf.collect()
 
@@ -303,7 +303,7 @@ async def test_instrument_states():
 
 
 @file('search_messages.json')
-async def test_search_messages():
+async def test_search_messages() -> None:
     term = 'صندوق'
     lf = await search_messages(sh_date='1400-11-02', term=term)
     df = lf.collect()
@@ -314,7 +314,7 @@ async def test_search_messages():
 
 
 @file('prepared_data.json')
-async def test_prepared_data():
+async def test_prepared_data() -> None:
     lf = await prepared_data(top=3)
     df = lf.collect()
 
@@ -332,14 +332,14 @@ async def test_prepared_data():
 
 
 @file('get_sector_top.json')
-async def test_get_sector_top():
+async def test_get_sector_top() -> None:
     lf = await get_sector_top()
     df = lf.collect()
     assert dict(df.schema) == SECTOR_TOP_SCHEMA
 
 
 @file('get_price_adjust_by_flow.json')
-async def test_get_price_adjust_by_flow():
+async def test_get_price_adjust_by_flow() -> None:
     lf = await price_adjust_by_flow()
     df = lf.collect()
     assert dict(df.schema) == PRICE_ADJUST_SCHEMA

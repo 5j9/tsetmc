@@ -12,7 +12,7 @@ from polars import (
     String,
 )
 from pytest import skip, warns
-from pytest_aiohutils import file, validate_dict
+from pytest_aiohutils import ConfigFixture, file, validate_dict
 
 from tsetmc import MarketState
 from tsetmc.market_watch import (
@@ -42,7 +42,7 @@ BL_UNSTACKED_COLUMNS = [
 ]
 
 
-def assert_bl_dtypes(lf: DataFrame, unstacked=True):
+def assert_bl_dtypes(lf: DataFrame, unstacked: bool = True) -> None:
     schema = lf.collect_schema()
     assert schema['ins_code'] == String
 
@@ -57,7 +57,7 @@ def assert_bl_dtypes(lf: DataFrame, unstacked=True):
 
 
 @file('MarketWatchInit.aspx')
-async def test_market_watch_init():
+async def test_market_watch_init() -> None:
     with warns(DeprecationWarning):
         mwi = await market_watch_init(join=False, market_state=False)  # ty: ignore[deprecated]
     assert (
@@ -93,14 +93,14 @@ async def test_market_watch_init():
 
 
 @file('MarketWatchInit.aspx')
-async def test_market_watch_init_no_bl():
+async def test_market_watch_init_no_bl() -> None:
     with warns(DeprecationWarning):
         mwi = await market_watch_init(best_limits=False, prices=True)  # ty: ignore[deprecated]
     assert mwi['prices'] is not None
 
 
 @file('ClosingPriceAll.aspx')
-async def test_closing_price_all():
+async def test_closing_price_all() -> None:
     with warns(DeprecationWarning):
         lf = await closing_price_all()  # ty: ignore[deprecated]
     schema = lf.collect_schema()
@@ -127,7 +127,7 @@ async def test_closing_price_all():
 
 
 @file('ClientTypeAll.aspx')
-async def test_client_type_all():
+async def test_client_type_all() -> None:
     with warns(DeprecationWarning):
         lf = await client_type_all()  # ty: ignore[deprecated]
     schema = lf.collect_schema()
@@ -151,7 +151,7 @@ async def test_client_type_all():
 
 
 @file('InstValue.aspx')
-async def test_key_stats():
+async def test_key_stats() -> None:
     with warns(DeprecationWarning):
         lf = await key_stats()  # ty: ignore[deprecated]
     schema = lf.collect_schema()
@@ -163,7 +163,7 @@ async def test_key_stats():
             assert schema[col] == Float64
 
 
-def test_parse_index():
+def test_parse_index() -> None:
     # no tse_value
     assert _parse_market_state(
         "00/1/14 06:40:12,F,1294521.64,<div class='mn'>(8671.45)</div>,,0.00,0.00,0,C,0.00,0.00,0,C,0.00,0.00,0,"
@@ -233,7 +233,7 @@ def test_parse_index():
 
 
 @file('MarketWatchInit2.aspx')
-async def test_market_watch_init_non_int_tmin_tmax():
+async def test_market_watch_init_non_int_tmin_tmax() -> None:
     # ins_code 12785301426418659
     # used to raise
     # TypeError: cannot safely cast non-equivalent float64 to int64
@@ -242,7 +242,7 @@ async def test_market_watch_init_non_int_tmin_tmax():
 
 
 @file('MarketWatchPlus00.txt')
-async def test_market_watch_plus_new():
+async def test_market_watch_plus_new() -> None:
     with warns(DeprecationWarning):
         mwp = await market_watch_plus(  # ty: ignore[deprecated]
             0,
@@ -261,7 +261,9 @@ async def test_market_watch_plus_new():
 
 
 @file('MarketWatchPlus_2025-07-09.txt')
-async def test_market_watch_plus_empty_prices_error(test_config):
+async def test_market_watch_plus_empty_prices_error(
+    test_config: ConfigFixture,
+) -> None:
     if not test_config['OFFLINE_MODE']:
         raise skip('this test requires specific recorded input')
     with warns(DeprecationWarning):
@@ -282,7 +284,7 @@ async def test_market_watch_plus_empty_prices_error(test_config):
 
 
 @file('MarketWatchPlus_h64130_r9540883525.txt')
-async def test_market_watch_plus_update():
+async def test_market_watch_plus_update() -> None:
     with warns(DeprecationWarning):
         mwp = await market_watch_plus(  # ty: ignore[deprecated]
             64130, 9540883525, best_limits_prepare_join=False
@@ -313,7 +315,7 @@ async def test_market_watch_plus_update():
 
 
 @file('status_changes.html')
-async def test_status_changes():
+async def test_status_changes() -> None:
     with warns(DeprecationWarning):
         lf = await status_changes(3)  # ty: ignore[deprecated]
     df = lf.collect()
@@ -329,7 +331,7 @@ async def test_status_changes():
 
 
 @file('mwp_23_cols.txt')
-async def test_23_cols(test_config):
+async def test_23_cols(test_config: ConfigFixture) -> None:
     if not test_config['OFFLINE_MODE']:
         raise skip('this test requires specific recorded input')
     with warns(DeprecationWarning):
@@ -337,7 +339,7 @@ async def test_23_cols(test_config):
     assert len(cast(LazyFrame, mwp['new_prices']).collect_schema()) == 23
 
 
-def test_parse_market_state_with_18_values():
+def test_parse_market_state_with_18_values() -> None:
     assert _parse_market_state(
         "03/8/16 14:45:32,03/8/16 14:45:54,F,2017876.67,<div class='mn'>(7117.86)</div> -0.35%,64564137991027954.00,9693911361.00,66402811342027.00,268952,N,4799475515.00,97382008102240.00,145397,N,12015232.00,2042707692000.00,61240,"
     ) == {
@@ -364,21 +366,21 @@ def test_parse_market_state_with_18_values():
 # you can shorten the record result manually using
 # jaq -i '.marketwatch |= .[0:10]' tests/testdata/get_market_watch_0.json
 @file('get_market_watch_0.json')
-async def test_get_market_watch():
+async def test_get_market_watch() -> None:
     lf = await get_market_watch()
     with patch.dict(_MARKET_WATCH_SCHEMA, {'pe': Float64}):
         assert lf.collect_schema() == _MARKET_WATCH_SCHEMA
 
 
 @file('get_client_type_all.json')
-async def test_get_client_type_all():
+async def test_get_client_type_all() -> None:
     lf = await get_client_type_all()
 
     assert dict(lf.collect_schema()) == _CLIENT_TYPE_ALL_SCHEMA
 
 
 @file('get_inst_value_all_inst_all_param.json')
-async def test_get_inst_value_all_inst_all_param():
+async def test_get_inst_value_all_inst_all_param() -> None:
     lf = await get_inst_value_all_inst_all_param()
     schema = lf.collect_schema()
     # Or match the exact sequential list of structural items:
@@ -391,7 +393,7 @@ async def test_get_inst_value_all_inst_all_param():
 
 
 @file('closing_price_daily_all.json')
-async def test_closing_prices_daily_all():
+async def test_closing_prices_daily_all() -> None:
     lf = await closing_prices_daily_all()
     schema = lf.collect_schema()
 

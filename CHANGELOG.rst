@@ -1,6 +1,7 @@
 Unreleased
 ----------
-* 
+* Improved type hints.
+* Updated dataset.
 
 v5.4.0 (2026-11-25)
 -------------------

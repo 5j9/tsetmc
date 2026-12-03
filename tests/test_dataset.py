@@ -8,7 +8,7 @@ from tsetmc.instruments import Instrument
 
 
 @file('search_fmelli.json')
-async def test_adding_existing_insturment():
+async def test_adding_existing_insturment() -> None:
     fmelli = Instrument(35425587644337450)
     with (
         patch('tsetmc.dataset._dump') as dump,
@@ -19,7 +19,7 @@ async def test_adding_existing_insturment():
     warning.assert_called_once_with("l18 = 'فملی' already exists in dataset")
 
 
-async def test_adding_non_existing_instrument():
+async def test_adding_non_existing_instrument() -> None:
     code = '123456'
     inst = Instrument(code)
     info_return = {
@@ -46,7 +46,7 @@ async def test_adding_non_existing_instrument():
     )
 
 
-def test_lazy_dataset():
+def test_lazy_dataset() -> None:
     assert (
         lazy_ds.lf.filter(pl.col('ins_code') == '35425587644337450')
         .select('l18')

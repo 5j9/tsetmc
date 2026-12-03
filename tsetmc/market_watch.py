@@ -126,7 +126,11 @@ def _unstack_best_limits(bl: _LazyFrame, /) -> _LazyFrame:
 
 @_deprecated('use get_market_watch instead')
 async def market_watch_init(
-    *, market_state=True, prices=True, best_limits=True, join=True
+    *,
+    market_state: bool = True,
+    prices: bool = True,
+    best_limits: bool = True,
+    join: bool = True,
 ) -> MarketWatchInit:
     """Return the market status which are the info used in creating filters.
 
@@ -245,12 +249,12 @@ async def market_watch_plus(
     heven: int,
     refid: int,
     *,
-    messages=True,
-    market_state=True,
-    new_prices=True,
-    price_updates=True,
-    best_limits=True,
-    best_limits_prepare_join=True,
+    messages: bool = True,
+    market_state: bool = True,
+    new_prices: bool = True,
+    price_updates: bool = True,
+    best_limits: bool = True,
+    best_limits_prepare_join: bool = True,
 ) -> MarketWatchPlus:
     # See dev/tsetmc_source_files/market_watch.html
     # for how the response is parsed in the browser.
@@ -586,11 +590,11 @@ def _unstack_market_watch_best_limits(df: _DataFrame) -> _DataFrame:
 
 
 async def get_market_watch(
-    h_even=0,
-    ref_id=0,
-    with_best_limits=True,
-    show_traded=False,
-    unstack_best_limits=False,
+    h_even: int = 0,
+    ref_id: int = 0,
+    with_best_limits: bool = True,
+    show_traded: bool = False,
+    unstack_best_limits: bool = False,
 ) -> _LazyFrame:
     """This function uses the new *experimental* market watch API."""
     j = await _api(
@@ -709,8 +713,8 @@ class MarketWatch:
         plus_kwargs: dict | None = None,
         init_callback: _Callable[[MarketWatchInit], _Any] | None = None,
         plus_callback: _Callable[[MarketWatchPlus], _Any] | None = None,
-        interval=1,
-    ):
+        interval: float = 1,
+    ) -> None:
         """Create an object that helps with watching the market watch.
 
         :param init_kwargs: kwargs to be passed to market_watch_init
@@ -755,17 +759,17 @@ class MarketWatch:
             return df.lazy()
 
     @lf.setter
-    def lf(self, lf: _LazyFrame | None):
+    def lf(self, lf: _LazyFrame | None) -> None:
         if lf is not None:
             self.df = lf.collect()
         else:
             self.df = None
 
-    def _default_init_callback(self, d: MarketWatchInit):
+    def _default_init_callback(self, d: MarketWatchInit) -> None:
         self.lf = d.get('prices')
         self.market_state = d.get('market_state')
 
-    def _default_plus_callback(self, mwp: MarketWatchPlus):
+    def _default_plus_callback(self, mwp: MarketWatchPlus) -> None:
         mwp_get = mwp.get
         self.market_state = mwp_get('market_state')
         lf = self.lf
@@ -822,7 +826,7 @@ class MarketWatch:
                 lf = lf.with_columns(update_exprs).drop(drop_cols)
         self.df = lf.collect()
 
-    async def start(self):
+    async def start(self) -> None:
         update_event = self.update_event
         set_event = update_event.set
         clear_event = update_event.clear
@@ -987,10 +991,10 @@ class MarketWatchNew:
     def __init__(
         self,
         *,
-        interval=1,
-        h_even=0,
-        ref_id=0,
-    ):
+        interval: float = 1,
+        h_even: int = 0,
+        ref_id: int = 0,
+    ) -> None:
         """Create an object that helps with watching the market watch.
 
         :param interval: The polling interval.
@@ -1096,7 +1100,7 @@ class MarketWatchNew:
             maintain_order=True,
         )
 
-    async def start(self):
+    async def start(self) -> None:
         while True:
             try:
                 lf = await get_market_watch(

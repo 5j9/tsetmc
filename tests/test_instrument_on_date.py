@@ -8,7 +8,7 @@ FARAZ_ON_DATE = Instrument(13666407494621646).on_date(20220222)
 
 
 @file('faraz_GetClosingPriceHistory_20220222.json')
-async def test_intraday_closing_price():
+async def test_intraday_closing_price() -> None:
     lf = await FARAZ_ON_DATE.closing_price_history()
     df = lf.collect()
     assert list(df.schema.items()) == [
@@ -27,7 +27,7 @@ async def test_intraday_closing_price():
 
 
 @file('faraz_GetStaticThreshold_20220222.json')
-async def test_static_thresholds():
+async def test_static_thresholds() -> None:
     lf = await FARAZ_ON_DATE.static_thresholds()
     df = lf.collect()
     assert list(df.schema.items()) == [
@@ -40,7 +40,7 @@ async def test_static_thresholds():
 
 
 @file('faraz_BestLimits_20220222.json')
-async def test_intraday_best_limits():
+async def test_intraday_best_limits() -> None:
     lf = await FARAZ_ON_DATE.best_limits()
     df = lf.collect()
     assert list(df.schema.items()) == [
@@ -61,7 +61,7 @@ async def test_intraday_best_limits():
 
 
 @file('faraz_GetTradeHistory_20220222.json')
-async def test_intraday_trades():
+async def test_intraday_trades() -> None:
     lf = await FARAZ_ON_DATE.trades()
     df = lf.collect()
     assert list(df.schema.items()) == [
@@ -82,7 +82,7 @@ async def test_intraday_trades():
 
 
 @file('faraz_GetInstrumentHistory_20220222.json')
-async def test_historic_data():
+async def test_historic_data() -> None:
     d = await FARAZ_ON_DATE.data()
     assert d.keys() == {
         'insCode',
@@ -103,13 +103,13 @@ async def test_historic_data():
 
 
 @file('faraz_GetClosingPriceDaily_20220222.json')
-async def test_daily_closing_price():
+async def test_daily_closing_price() -> None:
     d = await FARAZ_ON_DATE.closing_price()
     validate_dict(d, ClosingPrice)
 
 
 @file('faraz_GetInstrumentState_20220222.json')
-async def test_intraday_states():
+async def test_intraday_states() -> None:
     lf = await FARAZ_ON_DATE.states()
     df = lf.collect()
     assert list(df.schema.items()) == [
@@ -127,7 +127,7 @@ async def test_intraday_states():
 
 
 @file('faraz_Shareholder_20220222.json')
-async def test_intraday_holders():
+async def test_intraday_holders() -> None:
     lf = await FARAZ_ON_DATE.holders()
     df = lf.collect()
     assert list(df.schema.items()) == [
@@ -144,7 +144,7 @@ async def test_intraday_holders():
 
 
 @file('ondate_client_type.json')
-async def test_client_type():
+async def test_client_type() -> None:
     d = await FARAZ_ON_DATE.client_type()
     validate_dict(d, ClientTypeOnDate)
     with warns():

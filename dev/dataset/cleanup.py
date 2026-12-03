@@ -15,7 +15,7 @@ YVAL_EXCLUSIONS = {
 }
 
 
-async def check(l18: str):
+async def check(l18: str) -> None:
     if l18 in CHECKED:
         return
     inst = await Instrument.from_l18(l18)
@@ -26,7 +26,7 @@ async def check(l18: str):
     CHECKED.add(l18)
 
 
-async def main():
+async def main() -> None:
     df = lazy_ds.df
     for coro in as_completed([check(l18) for l18 in df['l18']]):
         await coro

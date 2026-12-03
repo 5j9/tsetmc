@@ -3,6 +3,7 @@ https://tsetmc.com/StaticContent/WebServiceHelp
 """
 
 from itertools import islice as _islice
+from typing import Any as _Any
 
 from html_table_parse import to_list as _to_list
 from lxml.html import fromstring as _html
@@ -11,7 +12,7 @@ from polars import LazyFrame as _LazyFrame
 from tsetmc import _api
 
 
-async def _static_content(key: str):
+async def _static_content(key: str) -> _Any:
     j = await _api(f'StaticData/GetStaticContent/WS-{key}')
     return j['staticContent'][0]['content']
 

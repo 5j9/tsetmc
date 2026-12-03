@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Any
 
 from polars import (
     Boolean,
@@ -47,7 +48,7 @@ FMELLI = Instrument(35425587644337450)
 
 
 @file('fmelli_trade_history_top2.txt')
-async def test_trade_history():
+async def test_trade_history() -> None:
     with warns(DeprecationWarning):
         ldf0 = await FMELLI.trade_history(2)  # ty: ignore[deprecated]
 
@@ -77,14 +78,14 @@ VSADID = Instrument('41713045190742691')
 
 
 @file('search_firuze.json')
-async def test_from_search_with_numeric_description():
+async def test_from_search_with_numeric_description() -> None:
     # note the "30" in فيروزه - صندوق شاخص30 شركت فيروزه- سهام
     i = await Instrument.from_search('فیروزه')
     assert i.code == '66036975502302203'
     assert await i.l18 == 'فیروزه'
 
 
-async def test_repr():
+async def test_repr() -> None:
     # known l18
     assert (
         repr(await Instrument.from_l18('فملی'))
@@ -98,12 +99,12 @@ async def test_repr():
     )
 
 
-async def test_equal():
+async def test_equal() -> None:
     assert await Instrument.from_l18('فملی') == Instrument(35425587644337450)
 
 
 @file('vsadid_identity.json')
-async def test_identification():
+async def test_identification() -> None:
     ident = await VSADID.identity()
     assert ident == {
         'baseVol': 0,
@@ -137,7 +138,7 @@ async def test_identification():
 
 
 @file('opal_client_types.txt')
-async def test_client_type_history_old():
+async def test_client_type_history_old() -> None:
     with warns(DeprecationWarning):
         ldf = await Instrument(655060129740445).client_type_history_old()  # ty: ignore[deprecated]
 
@@ -161,7 +162,7 @@ async def test_client_type_history_old():
 
 
 @file('faraz_GetClientTypeHistory_20220222.json')
-async def test_client_type_history():
+async def test_client_type_history() -> None:
     d = await Instrument(13666407494621646).client_type_history(20220222)
     assert d.keys() == {
         'recDate',
@@ -182,7 +183,7 @@ async def test_client_type_history():
 
 
 @file('fzar_GetClientTypeHistory_all.json')
-async def test_client_type_history_no_date():
+async def test_client_type_history_no_date() -> None:
     lf = await Instrument(8175784894140974).client_type_history()
     df = lf.collect()
 
@@ -214,7 +215,7 @@ AVA = Instrument('18007109712724189')
     'ava_holder.txt',
     'ava_holder.txt',
 )
-async def test_holders_holder():
+async def test_holders_holder() -> None:
     with warns(DeprecationWarning):
         lf_holders = await AVA.holders(cisin='IRT3AVAF0003')  # ty: ignore[deprecated]
 
@@ -274,7 +275,7 @@ async def test_holders_holder():
     'share_holder_companies.json',
     'ava_share_holder_history.json',
 )
-async def test_share_holders_companies_histories():
+async def test_share_holders_companies_histories() -> None:
     holders = await AVA.share_holders()
     if not holders:
         return
@@ -306,7 +307,7 @@ async def test_share_holders_companies_histories():
 
 
 @file('fmelli_price_adjustment.html')
-async def test_adjustments():
+async def test_adjustments() -> None:
     with warns(DeprecationWarning):
         lf = await FMELLI.adjustments()  # ty: ignore[deprecated]
 
@@ -320,7 +321,7 @@ async def test_adjustments():
 
 
 @file('price_adjustment_api.json')
-async def test_price_adjustments_method():
+async def test_price_adjustments_method() -> None:
     lf = await FMELLI.price_adjustments()
     df = lf.collect()
 
@@ -342,7 +343,7 @@ async def test_price_adjustments_method():
 
 
 @file('test_share_changes_method.json')
-async def test_share_changes_method():
+async def test_share_changes_method() -> None:
     lf = await FMELLI.share_changes()
     df = lf.collect()
 
@@ -364,7 +365,7 @@ async def test_share_changes_method():
 
 
 @file('adjustments_flow_7.html')
-async def test_price_adjustments():
+async def test_price_adjustments() -> None:
     with warns(DeprecationWarning):
         lf = await price_adjustments(7)  # ty: ignore[deprecated]
     df = lf.collect()
@@ -383,7 +384,7 @@ async def test_price_adjustments():
 
 
 @file('latif_financial_aph.aspx')
-async def test_adjusted_price_history():
+async def test_adjusted_price_history() -> None:
     lf = await Instrument(16422980660132735).price_history()
     df = lf.collect()
 
@@ -402,7 +403,7 @@ async def test_adjusted_price_history():
 
 
 @file('search_mellat.txt')
-async def test_old_search():
+async def test_old_search() -> None:
     with warns(DeprecationWarning):
         lf = await old_search('ملت')  # ty: ignore[deprecated]
     df = lf.collect()
@@ -414,18 +415,18 @@ async def test_old_search():
 
 
 @file('search_atlas.txt')
-async def test_search():
+async def test_search() -> None:
     r = await search('اطلس')
     assert type(r) is list
     validate_dict(r[0], Search)
 
 
-async def test_l18_without_web_request():
+async def test_l18_without_web_request() -> None:
     assert await Instrument(46348559193224090).l18 == 'فولاد'
 
 
 @file('fmelli_publisher.json')
-async def test_publisher():
+async def test_publisher() -> None:
     inst = await Instrument.from_l18('فملی')
     publisher = await inst.publisher()
     assert publisher.keys() == {
@@ -471,7 +472,7 @@ async def test_publisher():
 
 
 @file('tajalli_ombud_messages.html')
-async def test_ombud_messages():
+async def test_ombud_messages() -> None:
     with warns(DeprecationWarning):
         lf = await Instrument(1301069819790264).ombud_messages()  # ty: ignore[deprecated]
 
@@ -484,13 +485,13 @@ async def test_ombud_messages():
 
 
 @file('shetab_messages.json')
-async def test_messages():
+async def test_messages() -> None:
     messages = await Instrument(64216772923447100).messages()
     validate_dict(messages[0], Message)
 
 
 @file('fmelli_dps.txt')
-async def test_dps_history():
+async def test_dps_history() -> None:
     with warns(DeprecationWarning):
         lf = await FMELLI.dps_history()  # ty: ignore[deprecated]
     df = lf.collect()
@@ -508,18 +509,18 @@ async def test_dps_history():
 
 
 class IntLike:
-    def __init__(self, value):
+    def __init__(self, value: Any) -> None:
         self.value = value
 
     def __str__(self) -> str:
         return f'{self.value}'
 
 
-def test_hash():  # e.g. a numpy.int64 can be passed to Instrument
+def test_hash() -> None:  # e.g. a numpy.int64 can be passed to Instrument
     assert hash(Instrument(IntLike(1))) == 1  # type: ignore
 
 
-def test_parse_price_info():
+def test_parse_price_info() -> None:
     assert _parse_price_info(  # len == 17
         '12:29:23,A ,75910,75850,76030,75860,76280,75500,887,1599031,121280988420,1,20220430,122923,121280988420,1401/2/10 15:30:00,79184'
     ) == _parse_price_info(  # len == 16
@@ -527,7 +528,7 @@ def test_parse_price_info():
     )
 
 
-def test_parse_price_info_bad_date():
+def test_parse_price_info_bad_date() -> None:
     # 1400/12/30 is not a valid date
     assert (
         _parse_price_info(
@@ -541,19 +542,19 @@ KARIS = Instrument(69067576215760005)
 
 
 @file('karis_info.json')
-async def test_info_on_etf():
+async def test_info_on_etf() -> None:
     info = await KARIS.info()
     validate_dict(info, InstrumentInfo)
 
 
 @file('fmelli_info.json')
-async def test_info_on_fmelli():
+async def test_info_on_fmelli() -> None:
     info = await FMELLI.info()
     validate_dict(info, InstrumentInfo)
 
 
 @file('karis_trades.json')
-async def test_trades():
+async def test_trades() -> None:
     lf = await KARIS.trades()
     df = lf.collect()
 
@@ -580,14 +581,14 @@ async def test_trades():
 
 
 @file('fmelli_codal.json')
-async def test_codal():
+async def test_codal() -> None:
     d = await FMELLI.codal(n=3)
     assert len(d) == 3
     validate_dict(d[0], Codal)
 
 
 @file('daily_closing_price_karis.json')
-async def test_daily_closing_price():
+async def test_daily_closing_price() -> None:
     result = await KARIS.daily_closing_price(n=3)
     # Collect for further testing
     df = result.collect()
@@ -619,13 +620,13 @@ async def test_daily_closing_price():
 
 
 @file('closing_price_info_karis.json')
-async def test_closing_price_info():
+async def test_closing_price_info() -> None:
     info = await KARIS.closing_price_info()
     validate_dict(info, ClosingPriceInfo)
 
 
 @file('best_limits.json')
-async def test_best_limits():
+async def test_best_limits() -> None:
     ldf = await KARIS.best_limits()
     df = ldf.collect()
     if df.is_empty():
@@ -645,19 +646,19 @@ async def test_best_limits():
 
 
 @file('client_type_karis.json')
-async def test_client_type():
+async def test_client_type() -> None:
     d = await KARIS.client_type()
     validate_dict(d, ClientType)
 
 
 @file('etf_karis.json')
-async def test_etf():
+async def test_etf() -> None:
     d = await KARIS.etf()
     validate_dict(d, ETF)
 
 
 @file('related_companies_karis.json')
-async def test_related_companies():
+async def test_related_companies() -> None:
     # await KARIS.info()['sector']['cSecVal'] == "68 "
     d = await KARIS.related_companies(cs='68 ')
     c = d['relatedCompany']
@@ -735,12 +736,12 @@ async def test_related_companies():
 
 
 @file('test_identity.json')
-async def test_identity():
+async def test_identity() -> None:
     d = await KARIS.identity()
     validate_dict(d, Identity)
 
 
-async def test_from_isin():
+async def test_from_isin() -> None:
     inst = await Instrument.from_isin('IRO1MSMI0001')
     assert inst.code == '35425587644337450'
     assert await inst.l18 == 'فملی'
@@ -749,7 +750,7 @@ async def test_from_isin():
 
 
 @file('share_change_by_flow.json')
-async def test_share_change_by_flow():
+async def test_share_change_by_flow() -> None:
     lf = await share_change_by_flow(top=5, flow=Flow.BOURSE_FIRST_MARKET)
     df = lf.collect()
     assert df.height > 4

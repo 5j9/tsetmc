@@ -6,7 +6,7 @@ from tsetmc.indices import Index, last_state
 
 
 @file('last_state.json')
-async def test_last_state():
+async def test_last_state() -> None:
     lf = await last_state()
     df = lf.collect()
 
@@ -33,13 +33,13 @@ OVERALL = Index('32097828799138957')
 
 
 @file('index_info.json')
-async def test_info():
+async def test_info() -> None:
     info = await OVERALL.info()
     validate_dict(info, InstrumentInfo)
 
 
 @file('index_last_day_history.json')
-async def test_last_day_history():
+async def test_last_day_history() -> None:
     lf = await OVERALL.last_day_history()
     df = lf.collect()
 
@@ -68,7 +68,7 @@ async def test_last_day_history():
 
 
 @file('index_history.json')
-async def test_history():
+async def test_history() -> None:
     lf = await OVERALL.history()
     df = lf.collect()
 
@@ -92,7 +92,7 @@ ICT = Index('41867092385281437')  # only has two companies currently
 
 
 @file('index_companies.json')
-async def test_companies():
+async def test_companies() -> None:
     d = await ICT.companies()
     companies = d['indexCompany'].collect()
     companies_history = d['relatedCompanyThirtyDayHistory'].collect()

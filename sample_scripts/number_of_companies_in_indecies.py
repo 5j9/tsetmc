@@ -5,12 +5,12 @@ from polars import Config, Series
 from tsetmc.indices import Index, last_state
 
 
-async def number_of_companies(code):
+async def number_of_companies(code: str) -> int:
     companies = (await Index(code).companies())['indexCompany'].collect()
     return len(companies)
 
 
-async def main():
+async def main() -> None:
     lf = await last_state()
     df = lf.collect()
     no = await gather(

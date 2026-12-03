@@ -288,14 +288,14 @@ class Instrument:
 
     def __init__(
         self, code: str | int, l18: str | None = None, l30: str | None = None
-    ):
+    ) -> None:
         self.code = f'{code}'
         if l18 is not None:
             self._l18 = l18
         if l30 is not None:
             self._l30 = l30
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         # not using self.l18 because it may require a web request
         try:
             return f'Instrument({self.code}, {self._l18!r})'
@@ -305,10 +305,12 @@ class Instrument:
             except AttributeError:
                 return f'Instrument({self.code})'
 
-    def __eq__(self, other):
-        return self.code == other.code
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, Instrument):
+            return self.code == other.code
+        return NotImplemented
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return int(self.code)
 
     @property
@@ -395,13 +397,13 @@ class Instrument:
         j = await _api(f'Trade/GetTrade/{self.code}')
         return _LazyFrame(j['trade'])
 
-    async def codal(self, n=9) -> list[Codal]:
+    async def codal(self, n: int = 9) -> list[Codal]:
         j = await _api(
             f'Codal/GetPreparedDataByInsCode/{n}/{self.code}', fa=True
         )
         return j['preparedData']
 
-    async def daily_closing_price(self, n=0) -> _LazyFrame:
+    async def daily_closing_price(self, n: int = 0) -> _LazyFrame:
         """n is the number of days. Use 0 (default) to fetch all.
 
         result columns: [
@@ -469,7 +471,9 @@ class Instrument:
         j = await _api(f'Fund/GetETFByInsCode/{self.code}')
         return j['etf']
 
-    async def related_companies(self, cs=None) -> dict[str, _LazyFrame]:
+    async def related_companies(
+        self, cs: str | None = None
+    ) -> dict[str, _LazyFrame]:
         if cs is None:
             cs = await self.cs
 
@@ -479,7 +483,10 @@ class Instrument:
 
     @_deprecated('see doc-string for alternatives')
     async def page_data(
-        self, general=True, trade_history=False, related_companies=False
+        self,
+        general: bool = True,
+        trade_history: bool = False,
+        related_companies: bool = False,
     ) -> dict:
         """Return the static info found on instrument's page.
 
@@ -568,7 +575,10 @@ class Instrument:
 
     @_deprecated('see doc-string for alternatives')
     async def live_data(
-        self, general=True, best_limits=False, market_state=False
+        self,
+        general: bool = True,
+        best_limits: bool = False,
+        market_state: bool = False,
     ) -> LiveData:
         """Return live data price/order data using instinfodata.aspx module.
 
@@ -612,7 +622,7 @@ class Instrument:
             raise
 
         if general:
-            result = _parse_price_info(price_info)
+            result: dict = _parse_price_info(price_info)
         else:
             result = {}
 
@@ -640,7 +650,7 @@ class Instrument:
         return result  # type: ignore
 
     @_deprecated('use `Instrument.daily_closing_price` instead')
-    async def trade_history(self, top: int, all_=False) -> _LazyFrame:
+    async def trade_history(self, top: int, all_: bool = False) -> _LazyFrame:
         """Get history of pmax, pmin, pc, pl, pf, py, tval, tvol, and tno.
 
         :param top: number of top rows (days) to return
@@ -803,7 +813,7 @@ class Instrument:
         )
 
     @_deprecated('use `Instrument.share_holders` instead')
-    async def holders(self, cisin=None) -> _LazyFrame:
+    async def holders(self, cisin: str | None = None) -> _LazyFrame:
         """Get list of current major unit/shareholders.
 
         If `cisin` is not provided, it will be fetched using a web request.
@@ -864,13 +874,13 @@ class Instrument:
     @_overload
     @staticmethod
     async def holder(
-        id_cisin, history: _Literal[True], other_holdings: _Literal[True]
+        id_cisin: str, history: _Literal[True], other_holdings: _Literal[True]
     ) -> tuple[_LazyFrame, _LazyFrame]: ...
 
     @_overload
     @staticmethod
     async def holder(
-        id_cisin, history: bool = True, other_holdings: bool = False
+        id_cisin: str, history: bool = True, other_holdings: bool = False
     ) -> _LazyFrame: ...
 
     @staticmethod
@@ -878,7 +888,7 @@ class Instrument:
         'use `Instrument.share_holder_history` or `instruments.share_holder_companies` instead'
     )
     async def holder(
-        id_cisin, history=True, other_holdings=False
+        id_cisin: str, history=True, other_holdings=False
     ) -> _LazyFrame | tuple[_LazyFrame, _LazyFrame]:
         """Return history/other holdings for the given holder id_cisin.
 
@@ -1042,7 +1052,7 @@ class ClosingPrice(_TypedDict):
 class InstrumentOnDate:
     __slots__ = 'code', 'date', 'inst'
 
-    def __init__(self, /, *, _inst: Instrument, _date: int | str):
+    def __init__(self, /, *, _inst: Instrument, _date: int | str) -> None:
         """Return an object resembling Instrument on a specific date.
 
         :param _inst: Instrument
@@ -1296,7 +1306,7 @@ async def share_holder_companies(
     return r['shareHolderShare']
 
 
-def _parse_price_info(price_info):
+def _parse_price_info(price_info: str) -> dict[str, _datetime | int | str]:
     price_parts = price_info.split(',')
 
     if len(price_parts) == 17:
@@ -1352,7 +1362,7 @@ def _parse_price_info(price_info):
     return result
 
 
-def _parse_ombud_messages(text) -> _LazyFrame:
+def _parse_ombud_messages(text: str) -> _LazyFrame:
     headers = _findall(r'<th>(.+?)</th>', text)
     dates = _findall(r"<th class='ltr'>(.+?)</th>", text)
     descriptions = _findall(r'<td colspan="2">(.+?)<hr />\s*</td>', text)

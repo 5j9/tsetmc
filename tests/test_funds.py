@@ -15,7 +15,7 @@ from tsetmc.funds import (
 
 
 @file('etfs_with_most_price_decrease.json')
-async def test_etfs_with_most_price_decrease():
+async def test_etfs_with_most_price_decrease() -> None:
     lf = await etfs_with_most_price_decrease(top=3)
     df = lf.collect()
 
@@ -43,7 +43,7 @@ async def test_etfs_with_most_price_decrease():
 
 
 @file('etfs_with_most_price_increase.json')
-async def test_etfs_with_most_price_increase():
+async def test_etfs_with_most_price_increase() -> None:
     lf = await etfs_with_most_price_increase(top=3)
     df = lf.collect()
 
@@ -70,7 +70,7 @@ async def test_etfs_with_most_price_increase():
 
 
 @file('most_traded_etfs.json')
-async def test_most_traded_etfs():
+async def test_most_traded_etfs() -> None:
     lf = await most_traded_etfs(top=3)
     df = lf.collect()
 
@@ -97,7 +97,7 @@ async def test_most_traded_etfs():
 
 
 @file('etfs.json')
-async def test_etfs():
+async def test_etfs() -> None:
     lf = await etfs(top=3)
     df = lf.collect()
 
@@ -121,7 +121,7 @@ async def test_etfs():
 
 
 @file('get_funds_mix.json')
-async def test_get_funds():
+async def test_get_funds() -> None:
     lf = await funds(FundType.MIXED)
     df = lf.collect()
 
@@ -199,7 +199,7 @@ async def test_get_funds():
 
 
 @file('agas_details.json')
-async def test_fund_details():
+async def test_fund_details() -> None:
     d = await fund_details('11341')
     df = d['stats'].collect()
 
