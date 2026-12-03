@@ -1,4 +1,4 @@
-__version__ = '5.4.1'
+__version__ = '5.4.2.dev1'
 from datetime import datetime as _datetime
 from enum import StrEnum as _StrEnum
 from json import JSONDecodeError, loads
